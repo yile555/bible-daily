@@ -138,6 +138,8 @@ body.night .tips .ic.fr{color:#10201d}
 .plan .ph b{font-weight:600;color:var(--ink)}
 .plan .pc{font-variant-numeric:tabular-nums}
 .plan .pc b{color:var(--accent)}
+.mnav{background:none;border:0;font-size:calc(18px * var(--fs,1));color:var(--accent);padding:0 8px;cursor:pointer;line-height:1}
+.mnav:disabled{opacity:.3;cursor:default}
 .modesw + .modesw{margin-top:-4px}
 .modesw{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px;font-size:calc(13px * var(--fs,1));color:var(--muted)}
 .modesw .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
@@ -6500,6 +6502,7 @@ function renderHome(){
   $("startBtn").textContent = mode === "seq" ? `今日進度　箴言${seq.ch}章` : `今日進度　箴言${todayD.getDate()}章`;
 }
 $("startBtn").onclick = () => { if (mode === "seq"){ render(); showPage(1, 0); } else go(todayD); };
+let gridMonth = null;   // 進度格子正在看的月份（null＝跟著目前讀的日子）
 function renderPlan(){
   renderHome();
   $("mDate").classList.toggle("on", mode === "date");
@@ -6522,8 +6525,11 @@ function renderPlan(){
     $("planCount").innerHTML = `已讀 <b>${r.done.length}</b> / 31 章`;
     return;
   }
-  const m = cur.getMonth(), y = cur.getFullYear(), n = daysIn(cur);
-  $("planSum").textContent = `${m+1} 月讀經進度`;
+  const base = gridMonth || new Date(cur.getFullYear(), cur.getMonth(), 1);
+  const m = base.getMonth(), y = base.getFullYear(), n = daysIn(base);
+  const inCurMonth = (y === cur.getFullYear() && m === cur.getMonth());
+  const canPrev = base > new Date(2026, 10, 1), canNext = base < new Date(todayD.getFullYear(), todayD.getMonth(), 1);
+  $("planSum").innerHTML = `<button class="mnav" data-d="-1" ${canPrev ? "" : "disabled"} aria-label="上個月">‹</button> <b>${y} 年 ${m+1} 月讀經進度</b> <button class="mnav" data-d="1" ${canNext ? "" : "disabled"} aria-label="下個月">›</button>`;
   const dots = $("dots"); dots.innerHTML = "";
   let read = 0;
   for (let i=1;i<=31;i++){
@@ -6534,7 +6540,7 @@ function renderPlan(){
     const done = isRead(di);
     if (done){ read++; b.classList.add("done"); }
     else if (di > todayD) b.classList.add("later");
-    if (i === cur.getDate()) b.classList.add("sel");
+    if (inCurMonth && i === cur.getDate()) b.classList.add("sel");
     if (same(di, todayD) && !done) b.classList.add("now");   // 今天還沒讀：閃爍提醒
     b.setAttribute("aria-label", `第 ${i} 章${done ? "，已讀" : ""}`);
     b.onclick = () => go(di);
@@ -6575,7 +6581,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) flush
 window.addEventListener("pageshow", () => { applyMode(); checkDay(true); });
 window.addEventListener("pagehide", () => { flushNote(); });
 
-function go(d, stay){ cur = new Date(d.getFullYear(), d.getMonth(), d.getDate()); render(); if (!stay) showPage(1, 0); }
+function shiftGrid(d){
+  const base = gridMonth || new Date(cur.getFullYear(), cur.getMonth(), 1);
+  const nm = new Date(base.getFullYear(), base.getMonth() + d, 1);
+  if (nm > new Date(todayD.getFullYear(), todayD.getMonth(), 1) || nm < new Date(2026, 10, 1)) return;
+  gridMonth = nm; renderPlan();
+}
+$("planSum").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && !b.disabled) shiftGrid(+b.dataset.d); });
+function go(d, stay){ cur = new Date(d.getFullYear(), d.getMonth(), d.getDate()); gridMonth = null; render(); if (!stay) showPage(1, 0); }
 function seqGo(ch){ if (ch !== seq.ch) seqOpen(ch); render(); showPage(1, 0); }
 function step(n){
   if (mode === "seq") seqGo(((seq.ch - 1 + n) % 31 + 31) % 31 + 1);
