@@ -309,6 +309,8 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
 .hardlist{line-height:2.1}
 .hardlist .hw{font-weight:600;color:var(--ink)}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="gdrive-sync.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -402,6 +404,8 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
     <ul class="journal" id="journal"></ul>
     <div class="bk"><button id="bkOut">備份我的筆記</button><button id="bkIn">從備份還原</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
     <p class="bknote">筆記存在這支手機的瀏覽器裡。換手機、清除瀏覽器之前，先按「備份我的筆記」。</p>
+    <div class="bk"><button id="gdIn">用 Google 帳號同步</button><button id="gdNow">立即同步</button></div>
+    <p class="bknote" id="gdStatus">尚未開啟 Google 雲端同步。</p>
   </details>
 
   </section>
@@ -6384,7 +6388,7 @@ function markRead(){
     renderPlan(); return;
   }
   if (isRead(cur)) return;
-  try { localStorage.setItem(rdKey(cur), "1"); } catch(e){ return; }
+  try { localStorage.setItem(rdKey(cur), "1"); window.gdTouch&&gdTouch(); } catch(e){ return; }
   renderPlan();
 }
 // ── 人物介紹：故事裡寫 [[爸爸]] 或 [[志明|爸爸]]，就會變成可以點的藍字 ──
@@ -6682,7 +6686,7 @@ document.querySelectorAll(".greet,.datebar,.shead").forEach(el => {
 // ── 點經文：標記、複製、對照、寫進心情故事 ──
 const hlKey = (ch,v) => `hl:${ch}:${v}`;
 function hlGet(ch,v){ try { const c = localStorage.getItem(hlKey(ch,v)) || ""; return /^[ygbp]$/.test(c) ? c : ""; } catch(e){ return ""; } }   // ★ 修正：只接受四種顏色代號
-function hlSet(ch,v,c){ try { c ? localStorage.setItem(hlKey(ch,v), c) : localStorage.removeItem(hlKey(ch,v)); return true; } catch(e){ return false; } }
+function hlSet(ch,v,c){ try { c ? localStorage.setItem(hlKey(ch,v), c) : localStorage.removeItem(hlKey(ch,v)); window.gdTouch&&gdTouch(); return true; } catch(e){ return false; } }
 function hlClass(ch,v){ const c = hlGet(ch,v); return c ? " hl-"+c : ""; }
 let picked = null;
 $("vlist").addEventListener("click", e => {
@@ -6774,7 +6778,7 @@ function vnClean(arr){
   });
 }
 function vnGet(ch,v){ try { return vnClean(JSON.parse(localStorage.getItem(vnKey(ch,v)))); } catch(e){ return []; } }
-function vnPut(ch,v,arr){ try { arr.length ? localStorage.setItem(vnKey(ch,v), JSON.stringify(arr)) : localStorage.removeItem(vnKey(ch,v)); return true; } catch(e){ return false; } }
+function vnPut(ch,v,arr){ try { arr.length ? localStorage.setItem(vnKey(ch,v), JSON.stringify(arr)) : localStorage.removeItem(vnKey(ch,v)); window.gdTouch&&gdTouch(); return true; } catch(e){ return false; } }
 function vnAll(){
   const out = [];
   try { for (let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if (!/^vn:\d+:\d+$/.test(k)) continue;
@@ -6808,7 +6812,7 @@ $("vnSave").onclick = () => {
   if (!vnPut(ch,v,arr)){ $("vnStatus").textContent = "存不進去，請先把文字複製起來"; return; }
   $("vnText").value = ""; $("vnSave").disabled = true; delete vnDraft[ch+":"+v];
   $("vnForm").hidden = true; $("vnOpen").hidden = false;
-  try { localStorage.setItem("flag:vnwrote", "1"); } catch(e){}
+  try { localStorage.setItem("flag:vnwrote", "1"); window.gdTouch&&gdTouch(); } catch(e){}
   $("vnOpen").classList.remove("pulse");
   vnRender(); markNoted(); loadJournal(); toast("已記下這節的感動");
 };
@@ -6822,7 +6826,7 @@ const note = $("note"), saveBtn = $("save"), statusEl = $("status");
 
 const local = {
   get: async k => { try { return JSON.parse(localStorage.getItem("note:"+k)); } catch(e){ return null; } },
-  set: async (k,o) => { localStorage.setItem("note:"+k, JSON.stringify(o)); },
+  set: async (k,o) => { localStorage.setItem("note:"+k, JSON.stringify(o)); window.gdTouch&&gdTouch(); },
   all: async () => {
     const out = [];
     // ★ 修正：一則壞掉不影響其他則；沒有日期的用存檔名稱上的日期
