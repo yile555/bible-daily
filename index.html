@@ -54,6 +54,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visibl
 .prayer p{font-family:var(--font-display);font-size:calc(19px * var(--fs,1));line-height:1.95;margin:0}
 .prayer .bless{font-size:calc(16px * var(--fs,1));color:var(--accent);font-weight:500;padding-top:6px;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){ .prayer.show{animation:rise .6s ease-out} }
+/* 雲端同步只給主人使用：訪客看不到（需在主人裝置開過一次 ?owner=1） */
+body:not(.owner) #gdRow, body:not(.owner) #gdStatus{display:none}
 body.night{
   --bg:#141b1c; --paper:#1d2627; --ink:#e6ebe7; --muted:#9aa6a1; --accent:#7fc0b3; --gold:#c9a55a; --line:#2f3a3b;
   --card:#1d2627; --story:#182022; --band:#223430; --sand:#2a2a22; --mint:#1c2b2a;
@@ -417,7 +419,7 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
     <ul class="journal" id="journal"></ul>
     <div class="bk"><button id="bkOut">備份我的筆記</button><button id="bkIn">從備份還原</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
     <p class="bknote">筆記存在這支手機的瀏覽器裡。換手機、清除瀏覽器之前，先按「備份我的筆記」。</p>
-    <div class="bk"><button id="gdIn">用 Google 帳號同步</button><button id="gdNow">立即同步</button></div>
+    <div class="bk" id="gdRow"><button id="gdIn">用 Google 帳號同步</button><button id="gdNow">立即同步</button></div>
     <p class="bknote" id="gdStatus">尚未開啟 Google 雲端同步。</p>
   </details>
 
@@ -7098,6 +7100,12 @@ connect().then(s => { store = s; loadNote(); loadJournal(); });
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
+</script>
+<script>
+(function(){try{
+  if(/[?&]owner=1\b/.test(location.search)){localStorage.setItem('bdOwner','1');history.replaceState(null,'',location.pathname+location.hash);}
+  if(localStorage.getItem('bdOwner')==='1')document.body.classList.add('owner');
+}catch(e){}})();
 </script>
 </body>
 </html>
