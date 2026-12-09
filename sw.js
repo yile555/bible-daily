@@ -1,6 +1,6 @@
 // 離線閱讀：打開過一次之後，沒有網路也能讀。
 // 有網路時一律先拿最新版（所以更新內容不用等），沒網路才用存起來的那一份。
-const CACHE = 'bible-daily-v2';
+const CACHE = 'bible-daily-v3';
 const CORE = [
   './',
   './index.html',
