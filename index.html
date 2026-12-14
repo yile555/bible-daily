@@ -170,6 +170,7 @@ details p{font-size:calc(14px * var(--fs,1));color:var(--muted);margin:0 0 12px}
 .page[hidden]{display:none}
 .hometitle{margin:6px 0 0;text-align:center;font-family:var(--font-display);font-size:calc(28px * var(--fs,1));letter-spacing:.2em;color:var(--accent)}
 .hometitle .tbook{margin-right:.5em}
+.hometitle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .datebar[hidden]{display:none}
 .page{display:flex;flex-direction:column;gap:18px}
 @media (prefers-reduced-motion:no-preference){
@@ -7105,7 +7106,18 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 (function(){try{
   if(/[?&]owner=1\b/.test(location.search)){localStorage.setItem('bdOwner','1');history.replaceState(null,'',location.pathname+location.hash);}
   if(localStorage.getItem('bdOwner')==='1')document.body.classList.add('owner');
-}catch(e){}})();
+}catch(e){}
+/* 暗門：快速連點首頁標題 5 下，開／關這台裝置的同步按鈕（給主畫面版用，因為它沒有網址列） */
+var t=document.querySelector('.hometitle'),n=0,last=0;
+if(t)t.addEventListener('click',function(){
+  var now=Date.now(); n=(now-last<700)?n+1:1; last=now;
+  if(n<5)return; n=0;
+  var on=!document.body.classList.contains('owner');
+  try{on?localStorage.setItem('bdOwner','1'):localStorage.removeItem('bdOwner');}catch(e){}
+  document.body.classList.toggle('owner',on);
+  if(typeof toast==='function')toast(on?'已開啟同步功能':'已關閉同步功能');
+});
+})();
 </script>
 </body>
 </html>
