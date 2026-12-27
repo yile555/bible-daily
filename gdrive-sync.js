@@ -136,7 +136,7 @@
       if (!(k in out)) { out[k] = local[k]; return; }
       if (out[k] === local[k]) return;
       if (/^vn:\d{1,2}:\d{1,3}$/.test(k)) out[k] = mergeNotes(local[k], out[k]);
-      else if (/^note:\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = newerNote(local[k], out[k]);
+      else if (/^note:\d{4}-\d{2}-\d{2}(:\d{1,2}:\d{1,3})?$/.test(k)) out[k] = newerNote(local[k], out[k]);   // 心情故事：舊的（日期）和新的（日期:章:節）都留比較新的
       // 其他（顏色、進度、設定…）：保留雲端的版本
     });
     return out;

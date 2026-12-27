@@ -43,7 +43,7 @@ html,body{margin:0}
 /* ★ 修正：換頁滑入動畫的那一瞬間，畫面不要被撐寬而左右晃動 */
 html{overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.6}
-.wrap{max-width:560px;margin:0 auto;padding:20px 16px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:18px}
 button{font-family:inherit}
 button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -112,6 +112,10 @@ body.night .dot.done{background:#24413b;border-color:#2f5a51}
 .notes textarea{width:100%;min-height:130px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:calc(17px * var(--fs,1));line-height:1.7;padding:12px}
 .notes .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .notes .status{font-size:calc(13px * var(--fs,1));color:var(--muted)}
+.notes .nmeta{font-size:calc(13px * var(--fs,1));color:var(--muted);margin-top:-4px}
+.notes .past summary{padding:2px 0;font-size:calc(13px * var(--fs,1));color:var(--accent);font-weight:500}
+.notes .past h4{margin:8px 0 6px;font-size:calc(13px * var(--fs,1));color:var(--muted);font-weight:500}
+.notes .past .journal{margin:0 0 6px}
 .save{border:1px solid var(--accent);background:var(--paper);color:var(--accent);font-weight:700;border-radius:10px;padding:9px 18px;cursor:pointer;font-size:calc(15px * var(--fs,1))}
 .save:disabled{opacity:.45;cursor:default}
 
@@ -122,6 +126,11 @@ summary{cursor:pointer;padding:10px 0;font-size:calc(14px * var(--fs,1));font-we
 .dot.done{background:#d5e6dd;border-color:#b9d3c6;color:var(--accent);font-weight:600}
 .dot.done::after{content:"✓";font-size:calc(12px * var(--fs,1));line-height:1;margin-top:3px;color:var(--accent)}
 .dot.later{opacity:.45}
+/* 進度格子：這一章寫過心情故事或每節的感動（小筆，兩種讀經方式共用） */
+.dot.noted::before{content:"";position:absolute;top:3px;right:3px;width:calc(9px * var(--fs,1));height:calc(9px * var(--fs,1));background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") no-repeat center/contain}
+/* 依進度：以前（上一輪或更早）讀過這一章，這一輪還沒讀（虛線框） */
+.dot.ever{border-style:dashed;border-color:var(--accent)}
+.tips .ic.ever{border:1px dashed var(--accent);color:var(--ink);font-weight:400}
 .dot.sel.later{opacity:1;color:var(--muted)}
 .dot.sel{box-shadow:inset 0 0 0 2px var(--accent)}
 .dot:disabled{opacity:.25;cursor:default}
@@ -179,7 +188,7 @@ details p{font-size:calc(14px * var(--fs,1));color:var(--muted);margin:0 0 12px}
   @keyframes pin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
   @keyframes pback{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 }
-.pnav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.pnav{position:static;flex:none;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
 .pnav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .pnav button{height:44px;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:999px;font-family:inherit;font-size:calc(15px * var(--fs,1));cursor:pointer;padding:0 14px;white-space:nowrap}
 .pnav #pnPrev{justify-self:start}
@@ -187,6 +196,23 @@ details p{font-size:calc(14px * var(--fs,1));color:var(--muted);margin:0 0 12px}
 .pnav #pnHome{width:52px;padding:0;display:flex;align-items:center;justify-content:center}
 .pnav #pnHome svg{width:22px;height:22px}
 .pnav button:disabled{visibility:hidden}
+/* 在別的畫面裡打開（例如 Claude 的預覽視窗）時，固定在螢幕下緣的換頁列會被擋住：改成排在每一頁最上面，往下捲時一直貼在畫面上緣 */
+/* 左右兩側的直式「上一頁／下一頁」：讀到一半隨時能按，方便來回對照 */
+.side{position:static;align-self:center;flex:none;margin:0;padding:14px 5px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 82%,transparent);color:var(--accent);font-family:inherit;font-size:calc(14px * var(--fs,1));line-height:1.2;letter-spacing:.2em;writing-mode:vertical-rl;text-orientation:upright;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.side.sprev{left:0;border-left:none;border-radius:0 12px 12px 0}
+.side.snext{right:0;border-right:none;border-radius:12px 0 0 12px}
+.side[hidden]{display:none}
+/* ★ 版面：畫面高度固定，左右兩側按鈕固定不動，只有中間的閱讀區上下捲動（在 Claude 預覽裡也一樣） */
+html,body{height:100%}
+body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.shell{flex:1;min-height:0;display:flex;align-items:stretch}
+.scroller{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+@media (max-width:640px){ body.sides .wrap{padding-left:10px;padding-right:10px} }   /* 手機上兩側有按鈕時，中間少留一點白邊，經文不會太窄 */
+/* 每頁內容裡的「回到經文／回到恩典小品」：一般排版，不靠固定位置，在什麼畫面都看得到 */
+.backrow{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.backrow .back{height:44px;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:999px;font-family:inherit;font-size:calc(15px * var(--fs,1));cursor:pointer;padding:0 18px;white-space:nowrap}
+.pnav.inline{position:sticky;top:0;z-index:20;border-top:none;border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px}
+body.navinline .wrap{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 
 /* ── 經文框：一節一行，正在讀的那節變色 ── */
 .scripture{padding:20px 0 0;display:flex;flex-direction:column;overflow:hidden}
@@ -298,10 +324,14 @@ body.night .vform textarea{background:#27322f;color:var(--ink);border-color:#3a4
 .srcbox .sl{font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--gold);letter-spacing:.15em;margin-right:8px}
 .srcbox .sref{font-weight:700;color:var(--accent);margin-right:6px}
 .srcbox .stx{font-family:var(--font-display);color:var(--ink)}
+.srcbox{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 點出處：跳到經文的那一節 */
+.srcbox .sgo{float:right;color:var(--accent);font-size:calc(14px * var(--fs,1));margin-left:8px}
+.vlist li.flash,.journal li.flash{animation:vflash 1.6s ease-out}
+@keyframes vflash{0%,30%{background:color-mix(in srgb,var(--gold) 28%,transparent)}100%{background:transparent}}
 .story #storyText .para{display:block}
 .story #storyText .para + .para{margin-top:.7em}
 .vlist li.storyv .n{color:#fff;background:var(--gold);border-radius:4px;padding:0 3px;margin-left:-3px}
-.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--paper);font-size:calc(14px * var(--fs,1));padding:9px 16px;border-radius:999px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--paper);font-size:calc(14px * var(--fs,1));padding:9px 16px;border-radius:999px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
 .linebar{display:block;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff7e0;border:1px solid #e6c56a;color:#5a4400;font-size:calc(15px * var(--fs,1));line-height:1.6;text-align:center}
 .linebar[hidden]{display:none}
@@ -324,6 +354,9 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
 <script src="gdrive-sync.js" defer></script>
 </head>
 <body>
+<div class="shell">
+<button class="side sprev" id="sdPrev" hidden>上一頁</button>
+<div class="scroller" id="scroller">
 <div class="wrap">
   <div class="linebar" id="lineBar" hidden><span>這裡可以照常讀經。<br>若需把心得保存下來，請按下面的按鈕：</span><a id="lineOpen" href="#">換到手機瀏覽器 ›</a></div>
 
@@ -357,6 +390,8 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
       <dl class="tips">
         <dt><span class="ic pen"></span></dt><dd>這一節寫過筆記</dd>
         <dt><span class="ic ok">✓</span></dt><dd>讀完自動打勾</dd>
+        <dt><span class="ic ever">7</span></dt><dd>依進度：以前讀過，這一輪還沒讀</dd>
+        <dt><span class="ic pen"></span></dt><dd>進度表上：這一章留過筆記</dd>
       </dl>
       <p class="tipline">打開過一次之後，沒有網路也能讀。</p>
     </details>
@@ -388,12 +423,13 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
 
   <section class="page" id="p2" hidden>
     <article class="story" id="story">
-      <div class="srcbox" id="srcBox"><span class="sl">出處</span><span class="sref" id="storySrc"></span><span class="stx" id="storyVerse"></span></div>
+      <div class="srcbox" id="srcBox" role="button" tabindex="0" aria-label="到經文的這一節"><span class="sgo" aria-hidden="true">看經文 ›</span><span class="sl">出處</span><span class="sref" id="storySrc"></span><span class="stx" id="storyVerse"></span></div>
       <div class="tag"><span id="storyLabel">今日恩典小品</span></div>
       <p id="storyText"></p>
       <div class="reflect" id="reflect" hidden><span class="rt">默想</span><p id="reflectText"></p></div>
     </article>
     <button class="reveal second" id="toMaxim">我們一起禱告 ›</button>
+    <div class="backrow"><button class="back" data-go="1">‹ 回到經文</button></div>
   </section>
 
   <section class="page" id="p3" hidden>
@@ -405,6 +441,8 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
 
   <section class="notes">
     <label for="note">屬於你的心情故事</label>
+    <div class="nmeta" id="noteMeta"></div>
+    <details class="past" id="pastBox" hidden><summary id="pastSum"></summary><div id="pastList"></div></details>
     <textarea id="note" placeholder="今天讀完，心裡有什麼想說的？開心或難過都可以寫在這裡。"></textarea>
     <div class="row">
       <span class="status" id="status"></span>
@@ -413,6 +451,7 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
   </section>
 
   <button class="reveal second" id="nextDay">接著讀下一天 ›</button>
+  <div class="backrow"><button class="back" data-go="1">‹ 回到經文</button><button class="back" data-go="2">‹ 回到恩典小品</button></div>
 
   <details>
     <summary>我的信仰點滴</summary>
@@ -426,6 +465,9 @@ rt{font-size:.42em;color:var(--muted);letter-spacing:0;font-family:var(--font-bo
 
   </section>
 
+</div>
+</div>
+<button class="side snext" id="sdNext" hidden>下一頁</button>
 </div>
 
 <nav class="pnav" aria-label="換頁">
@@ -6527,9 +6569,10 @@ function renderPlan(){
     const dots = $("dots"); dots.innerHTML = "";
     for (let i=1;i<=31;i++){
       const b = document.createElement("button");
-      b.className = "dot"; b.textContent = i;
+      b.className = "dot"; b.textContent = i; b.dataset.ch = i;
       const done = r.done.includes(i);
       if (done) b.classList.add("done");
+      else if ((parseInt(LS.get("seq:cnt:"+i, 0)) || 0) > 0) b.classList.add("ever");   // 以前讀過（依進度自己的紀錄）
       if (i === seq.ch) b.classList.add("sel");
       if (i === seq.ch && !done) b.classList.add("now");
       b.setAttribute("aria-label", `第 ${i} 章${done ? "，已讀" : ""}`);
@@ -6537,6 +6580,7 @@ function renderPlan(){
       dots.appendChild(b);
     }
     $("planCount").innerHTML = `已讀 <b>${r.done.length}</b> / 31 章`;
+    markDots();
     return;
   }
   const base = gridMonth || new Date(cur.getFullYear(), cur.getMonth(), 1);
@@ -6548,7 +6592,7 @@ function renderPlan(){
   let read = 0;
   for (let i=1;i<=31;i++){
     const b = document.createElement("button");
-    b.className = "dot"; b.textContent = i;
+    b.className = "dot"; b.textContent = i; b.dataset.ch = i;
     const di = new Date(y, m, i);
     if (i > n){ b.disabled = true; b.setAttribute("aria-label", `這個月沒有 ${i} 號`); dots.appendChild(b); continue; }
     const done = isRead(di);
@@ -6561,6 +6605,19 @@ function renderPlan(){
     dots.appendChild(b);
   }
   $("planCount").innerHTML = `已讀 <b>${read}</b> / ${n} 章`;
+  markDots();
+}
+// ── 進度格子上的小筆：這一章寫過心情故事（任何一種讀經方式寫的都算）或每節的感動 ──
+let noteChs = new Set();
+function markDots(){
+  const has = new Set(noteChs);
+  vnAll().forEach(n => has.add(+n.ch));
+  document.querySelectorAll("#dots .dot[data-ch]").forEach(b => {
+    const on = has.has(+b.dataset.ch);
+    b.classList.toggle("noted", on);
+    const base = (b.getAttribute("aria-label") || "").replace(/，留過筆記$/, "");
+    b.setAttribute("aria-label", base + (on ? "，留過筆記" : ""));
+  });
 }
 
 let reflectBase = "";
@@ -6579,6 +6636,7 @@ function checkDay(canJump){
   const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
   if (same(t, todayD)) return;
   canJump = canJump && $("sheet").hidden;
+  navAuto = true; try {
   if (mode === "seq"){
     if (!canJump) return;                      // 正在讀就先不動，下次回到畫面再換
     todayD = t; cur = new Date(t); seqLoad(); render(); if (page !== 0) showPage(1, 0); return;
@@ -6587,6 +6645,7 @@ function checkDay(canJump){
   todayD = t;
   if (canJump && wasToday) go(todayD, page === 0);
   else { $("today").hidden = same(cur, todayD); renderPlan(); }
+  } finally { navAuto = false; }
 }
 // 時段跨過去（例如 10:59 → 11:00）時自動切換問候與配色
 setInterval(() => { applyMode(); checkDay(document.hidden); }, 60000);
@@ -6616,12 +6675,45 @@ document.querySelectorAll(".modesw button[data-m]").forEach(b => b.onclick = () 
   cur = new Date(todayD);
   if (mode === "seq") seqLoad();
   render(); showPage(0, 0);
+  loadJournal();   // ★ 修正：切換讀經方式後，清單上的「打開這天／打開這章」跟著換
   toast(mode === "seq" ? "已改成依進度" : "已改成依日期");
 });
 $("today").onclick = () => go(todayD);
 // ── 分頁：經文 → 恩典小品 → 我們一起禱告 ──
 let page = 0;
-function showPage(n, dir){
+// ★ 修正：每換一頁就記進瀏覽紀錄，iPhone 從左邊往右滑（或按瀏覽器的返回）會回到上一頁，不會直接離開網站
+let navAuto = false;   // 自動換頁（例如過了半夜換日）時不多記一筆
+const navLog = [];      // 這次打開以來走過的頁（按「上一頁」時，若上一筆就是那一頁，直接退回去，往回滑才不會繞圈）
+const navState = () => ({ bd:1, p:page, m:mode, d:key(cur), ch:chNow() });
+const navSame = (a, b) => !!a && !!b && a.p === b.p && a.m === b.m && a.d === b.d && a.ch === b.ch;
+function navRecord(how){
+  try {
+    const s = navState(), o = history.state;
+    if (how === "pop" || navInline) return;
+    if (o && o.bd && !o.sh && navSame(o, s)) return;
+    if (how === "replace" || navAuto || !(o && o.bd)){ s.i = (o && o.bd && o.i) || 0; history.replaceState(s, ""); }
+    else { s.i = (o.i || 0) + 1; navLog.length = s.i; history.pushState(s, ""); }
+    navLog[s.i] = s;
+  } catch(e){}
+}
+// ★ 修正：在 Claude 的預覽視窗這類「框在別的畫面裡」的地方，固定在下緣的換頁列看不到，改成排在每一頁最上面（一打開就看得到，不用往下捲）
+let navInline = false;
+function setNavInline(on){
+  navInline = !!on;
+  document.body.classList.toggle("navinline", navInline);
+  const nav = document.querySelector(".pnav");
+  nav.classList.toggle("inline", navInline);
+  if (!navInline){ document.body.appendChild(nav); nav.style.top = ""; }
+  else placeNav();
+}
+function placeNav(){
+  if (!navInline) return;
+  const nav = document.querySelector(".pnav"), sec = $("p"+page);
+  if (nav.parentElement !== sec || sec.firstElementChild !== nav) sec.insertBefore(nav, sec.firstChild);
+  const bar = document.getElementById("demoBar");   // 預覽版上面那條黃色橫條也貼在上緣：換頁列排在它下面
+  nav.style.top = (bar && bar.offsetHeight ? bar.offsetHeight : 0) + "px";
+}
+function showPage(n, dir, how){
   page = n;
   [0,1,2,3].forEach(i => {
     const el = $("p"+i);
@@ -6630,13 +6722,49 @@ function showPage(n, dir){
   });
   const el = $("p"+n);
   if (dir) { void el.offsetWidth; el.classList.add(dir > 0 ? "in-next" : "in-back"); }
-  window.scrollTo({top:0});
+  // ★ 換頁停在哪裡（他定的規則）：
+  //   第一次按下一頁 → 那一頁的最上面；第一次按上一頁 → 那一頁的最下面（像翻書往回翻）
+  //   之後再來回 → 停在上次離開那一頁的位置；換到別天／別章 → 重新算第一次（首頁一律從最上面）
+  noAutoRead = false;
+  const pk = placeKey(), mem = posMem[pk] = posMem[pk] || {};
+  const seen = n !== 0 && !!mem["v"+n], toEnd = n !== 0 && !seen && dir < 0;
+  if (n !== 0) mem["v"+n] = 1;
+  $("scroller").scrollTop = seen ? (mem["p"+n] || 0) : 0;
   $("datebar").hidden = n === 0;
   if (n === 0) $("fbBox").open = false;   // 回首頁時，留言區收起來
   document.querySelector(".pnav").hidden = n === 0;
   renderNav();
-  if (n === 1) requestAnimationFrame(() => layoutFrame(dir < 0));
+  renderSides();
+  placeNav();
+  navRecord(how);
+  requestAnimationFrame(() => {
+    if (page !== n) return;
+    const sc = $("scroller");
+    if (seen && mem["p"+n]) sc.scrollTop = mem["p"+n];
+    if (toEnd && n !== 1) sc.scrollTop = sc.scrollHeight;
+    if (n === 1){
+      const keep = seen && mem.f != null;
+      layoutFrame(keep || toEnd);
+      if (keep){ frame.scrollTop = mem.f; markActive(); }
+      else if (toEnd){ noAutoRead = true; frame.scrollTop = frame.scrollHeight; markActive(); }   // 跳到最後一節，不算讀完（等手指或滑鼠真的動了才照常算）
+    }
+  });
 }
+// 記住每一頁捲到哪裡（換了一天／一章就重新開始）
+const posMem = {};
+const placeKey = () => mode === "seq" ? "s" + (seq && seq.ch) : "d" + key(cur);
+$("scroller").addEventListener("scroll", () => { (posMem[placeKey()] = posMem[placeKey()] || {})["p"+page] = $("scroller").scrollTop; }, {passive:true});
+window.addEventListener("popstate", e => {
+  const s = e.state; if (!s || !s.bd) return;
+  if (!$("sheet").hidden) closeSheet(true);
+  closeWho();
+  const samePlace = s.p === page && s.m === mode && (mode === "seq" ? s.ch === seq.ch : s.d === key(cur));
+  if (samePlace) return;   // 只是關掉經文的小視窗
+  if (s.m !== mode){ showPage(0, -1, "replace"); return; }   // 讀經方式換過了：回首頁就好
+  if (mode === "seq"){ if (s.ch !== seq.ch){ seqOpen(s.ch); render(); } }
+  else if (s.d !== key(cur)){ const [y,m,d] = s.d.split("-").map(Number); cur = new Date(y, m-1, d); gridMonth = null; render(); }
+  showPage(s.p, -1, "pop");
+});
 $("toStory").onclick = () => { markRead(); showPage(2, 1); };
 $("toMaxim").onclick = () => showPage(3, 1);
 $("nextDay").onclick = () => step(1);
@@ -6648,23 +6776,62 @@ function renderNav(){
   home.disabled = false;
   next.textContent = page === 1 ? "恩典小品 ›" : page === 2 ? "一起禱告 ›" : (mode === "seq" ? "下一章 ›" : "下一天 ›");
 }
-$("pnPrev").onclick = () => { if (page > 0) showPage(page - 1, -1); };
+$("pnPrev").onclick = () => {
+  if (page <= 0) return;
+  try {
+    const o = history.state, want = {...navState(), p:page - 1};
+    if (o && o.bd && !o.sh && o.i > 0 && navSame(navLog[o.i - 1], want)) { history.back(); return; }
+  } catch(e){}
+  showPage(page - 1, -1);
+};
 $("pnNext").onclick = () => {
   if (page === 1) { markRead(); showPage(2, 1); }
   else if (page === 2) showPage(3, 1);
   else step(1);
 };
+// ── 左右兩側的直式上一頁／下一頁（和下方按鈕做一樣的事）──
+$("sdPrev").onclick = () => $("pnPrev").click();
+$("sdNext").onclick = () => $("pnNext").click();
+function renderSides(){
+  const on = page !== 0;
+  $("sdPrev").hidden = $("sdNext").hidden = !on;
+  document.body.classList.toggle("sides", on);
+}
+// 滑鼠停在兩側按鈕上滾滾輪，也捲中間的閱讀區
+document.querySelectorAll(".side").forEach(b => b.addEventListener("wheel", e => { $("scroller").scrollBy(0, e.deltaY); }, {passive:true}));
+// ── 點恩典小品的「出處」：到經文頁，停在故事出自的那一節 ──
+function flash(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+// 經文框移到某一節（不算讀完），那一節閃一下
+function jumpToVerse(sel){
+  requestAnimationFrame(() => {   // 等經文框排好、位置還原之後再移
+    if (page !== 1) return;
+    const li = $("vlist").querySelector(sel); if (!li) return;
+    noAutoRead = true;   // 跳過去不算讀完
+    frame.scrollTop = Math.max(0, li.offsetTop - padTop - 6);
+    markActive();
+    flash(li);
+  });
+}
+function goStoryVerse(){ showPage(1, -1); jumpToVerse("li.storyv"); }
+$("srcBox").addEventListener("click", e => { if (!e.target.closest(".who")) goStoryVerse(); });
+$("srcBox").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goStoryVerse(); } });
+// 每頁內容裡的「回到經文／回到恩典小品」
+document.querySelectorAll(".back[data-go]").forEach(b => b.onclick = () => {
+  const to = +b.dataset.go; if (to === page) return;
+  if (to === page - 1) $("pnPrev").click(); else showPage(to, -1);
+});
 $("pnHome").onclick = () => { if (page !== 0) { flushNote(); showPage(0, -1); } };
 
 // ── 經文框：高度貼齊螢幕，正在讀的那一節變色 ──
 const frame = $("frame");
-let padTop = 0, hintDone = false;
+let padTop = 0, hintDone = false, noAutoRead = false;
 function layoutFrame(keep){
   if (page !== 1) return;
-  const top = frame.getBoundingClientRect().top + window.scrollY;
+  const sc = $("scroller");
+  const top = frame.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
   // ★ 調整：經文框盡量拉長，一路延伸到下方按鈕列上面（只留提示字的空間），一次能讀更多節
   const hintH = $("hint").offsetHeight || 18;
-  let h = Math.max(260, window.innerHeight - top - document.querySelector(".pnav").offsetHeight - hintH - 14);
+  let h = Math.max(260, sc.clientHeight - top - hintH - 14);   // 經文框貼齊中間閱讀區的高度
   frame.style.height = h + "px";
   padTop = Math.round(h * 0.2);
   const first = $("vlist").firstElementChild;
@@ -6699,11 +6866,12 @@ function markActive(){
   band.style.opacity = idx === total ? 0 : 1;
   frame.classList.toggle("atend", max - frame.scrollTop < 6);   // 捲到底時，下緣不要淡出，按鈕才看得清楚
   $("prog").textContent = TEXT[chNow()] ? `${Math.min(idx+1,total)} / ${total}` : "";
-  if (idx === items.length - 1 && TEXT[chNow()]) markRead();
+  if (idx === items.length - 1 && TEXT[chNow()] && !noAutoRead) markRead();
   if (idx > 0 && !hintDone){ hintDone = true; $("hint").classList.add("gone"); }
 }
+["wheel","touchstart","pointerdown","keydown"].forEach(ev => frame.addEventListener(ev, () => { noAutoRead = false; }, {passive:true}));
 let ticking = false;
-frame.addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; markActive(); }); } }, {passive:true});
+frame.addEventListener("scroll", () => { if (page === 1) (posMem[placeKey()] = posMem[placeKey()] || {}).f = frame.scrollTop; if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; markActive(); }); } }, {passive:true});
 window.addEventListener("resize", () => layoutFrame(true));
 // ★ 調整：在經文頁，手指不小心滑到上方日期、章名那一帶，整個畫面不會被拖走（點按鈕照常可以用）
 document.querySelectorAll(".greet,.datebar,.shead").forEach(el => {
@@ -6746,6 +6914,7 @@ $("vlist").addEventListener("click", e => {
   $("sCompare").href = `https://www.bible.com/zh-TW/bible/3283/PRO.${ch}.${v}.TCV2019T`;
   const c = hlGet(ch,v);
   document.querySelectorAll(".cdot").forEach(d => d.classList.toggle("on", !!c && d.dataset.c === c));
+  if ($("sheet").hidden && !navInline){ try { const i = ((history.state && history.state.i) || 0) + 1; navLog.length = i; navLog[i] = null; history.pushState({...navState(), sh:1, i}, ""); } catch(e){} }   // iPhone 往回滑：先關掉小視窗
   $("sheet").hidden = false;
 });
 // ── 難字：經文裡的難字標注音（ruby），註釋裡列出小解釋 ──
@@ -6767,14 +6936,17 @@ function hardTerms(s){
   return found.filter(k => !found.some(o => o !== k && o.includes(k))).map(k => [k, T[k]]);   // 長的詞包含短的，只留長的
 }
 const vnDraft = {};   // ★ 修正：不小心點到外面把小視窗關掉時，寫到一半的感動先留著（重新整理前都在）
-function closeSheet(){
-  if (picked && !$("sheet").hidden){
+function closeSheet(fromPop){
+  const wasOpen = !$("sheet").hidden;
+  if (picked && wasOpen){
     const k = picked.dataset.ch+":"+picked.dataset.v, t = $("vnText").value;
     if (t.trim()){ vnDraft[k] = t; toast("還沒儲存，再點這一節可以繼續寫"); } else delete vnDraft[k];
   }
   $("sheet").hidden = true; if (picked) picked.classList.remove("picked");
+  // 打開小視窗時記過一筆，關掉時把那一筆退掉，往回滑才不會多停一次
+  if (wasOpen && fromPop !== true){ try { if (history.state && history.state.sh) history.back(); } catch(e){} }
 }
-$("sClose").onclick = closeSheet;
+$("sClose").onclick = () => closeSheet();
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSheet(); });
 $("sCompare").addEventListener("click", () => setTimeout(closeSheet, 300));
 document.querySelectorAll(".cdot").forEach(d => d.onclick = () => {
@@ -6858,7 +7030,7 @@ const local = {
     const out = [];
     // ★ 修正：一則壞掉不影響其他則；沒有日期的用存檔名稱上的日期
     try { for (let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if (!k.startsWith("note:")) continue;
-      try { const o = JSON.parse(localStorage.getItem(k)); if (o && typeof o === "object" && typeof o.text === "string"){ if (!okDate(o.date)) o.date = k.slice(5); out.push(o); } } catch(_){} } } catch(e){}
+      try { const o = JSON.parse(localStorage.getItem(k)); if (o && typeof o === "object" && typeof o.text === "string"){ if (!okDate(o.date) && okDate(k.slice(5))) o.date = k.slice(5); out.push(o); } } catch(_){} } } catch(e){}
     return out.sort((a,b)=> a.date < b.date ? 1 : -1);
   },
   where: "這台裝置"
@@ -6881,33 +7053,135 @@ async function connect(){
   } catch(e){ return local; }
 }
 
-// ★ 修正：心情故事寫了還沒按「儲存」就換到別天、切換讀經方式或離開畫面，原本整段會不見；現在會先自動存到它原本那一天
-let noteKey = "", noteMeta = null;
+// ★ 修正（2026-12-27）：心情故事改成照「日期＋章＋節（那一則恩典小品）」存。
+//   原本只照日期存：依進度一天讀兩章、或兩種讀經方式在同一天，會打開同一篇、互相蓋掉，也不知道是被哪一則故事感動的。
+//   存檔名稱：note:日期:章:節（例如 note:2026-12-27:5:7）。節是 0 代表舊心得推不出是哪一節。
+//   舊的心情故事（note:日期）原樣留著當備份，不改、不刪；另外照它記的章（和推得出來的節）複製一份到新的存法。
+const noteId = (d, ch, v) => `${d}:${ch}:${v}`;
+const nidNow = () => noteId(key(cur), chNow(), svNow());
+const isNewNote = o => !!o && typeof o === "object" && Number.isInteger(o.verse);
+const dOf = s => new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
+// 推舊心得是哪一節：那天依進度讀完這一章時記下的故事節 → 依日期那天的故事節 → 推不出來就是 0
+function guessVerse(d, ch){
+  const last = LS.get("seq:last:"+ch, null);
+  if (last && last.date === d && realVerses(ch).includes(last.v)) return last.v;
+  const dd = dOf(d);
+  if (dd.getDate() === ch) return verseFor(dd);
+  return 0;
+}
+// 把舊的心情故事複製到新的存法（每次打開都檢查一次，重複執行不會多出一份，也不會動到舊的那份）
+async function migrateNotes(){
+  if (!store) return 0;
+  let all = []; try { all = (await store.all()) || []; } catch(e){ return 0; }
+  const fresh = all.filter(isNewNote), taken = new Set(fresh.map(o => noteId(o.date, o.chapter, o.verse))), byFrom = {};
+  fresh.forEach(o => { if (okDate(o.from)) (byFrom[o.from] = byFrom[o.from] || []).push(o); });
+  let n = 0;
+  for (const o of all){
+    if (!o || typeof o !== "object" || isNewNote(o) || typeof o.text !== "string" || !o.text.trim() || !okDate(o.date)) continue;
+    const at = String(o.updatedAt || "");
+    const done = byFrom[o.date];
+    if (done){
+      // 已經搬過了。只有搬過去之後沒有再改過、而舊的那份又比較新（例如別台還沒更新的裝置改過），才跟著更新
+      const t = done.length === 1 && !done[0].movedTo && done[0].updatedAt === done[0].fromAt && String(done[0].fromAt || "") < at ? done[0] : null;
+      if (t){ try { await store.set(noteId(t.date, t.chapter, t.verse), {...t, text:o.text, updatedAt:at, fromAt:at}); n++; } catch(e){} }
+      continue;
+    }
+    const c = +o.chapter, ch = Number.isInteger(c) && c >= 1 && c <= 31 ? c : dOf(o.date).getDate();
+    let id = noteId(o.date, ch, guessVerse(o.date, ch));
+    if (taken.has(id)) id = noteId(o.date, ch, 0);   // 那一格已經有新的心得：不覆蓋，改放在「節不明」
+    if (taken.has(id)) continue;                     // 還是有：不搬（舊的那份還在，不會不見）
+    const v = +id.split(":")[2];
+    const obj = {date:o.date, chapter:ch, verse:v, text:o.text, updatedAt: at || new Date().toISOString(), from:o.date, fromAt:at};
+    try { await store.set(id, obj); taken.add(id); (byFrom[o.date] = byFrom[o.date] || []).push(obj); n++; } catch(e){}
+  }
+  return n;
+}
+
+// ★ 修正：心情故事寫了還沒按「儲存」就換到別章、別天、切換讀經方式或離開畫面，原本整段會不見；現在會先自動存到它原本那一則
+let noteKey = "", noteMeta = null;   // noteMeta：{date, chapter, verse, extra（舊心得搬過來的記號）, zero（接手的「節不明」舊心得）}
+const noteBody = (m, text) => { const t = new Date().toISOString(); if (!m.created) m.created = t; return { ...(m.extra || {}), date:m.date, chapter:m.chapter, verse:m.verse, text, createdAt:m.created, updatedAt:t }; };
+// ★ 新增（2026-12-27）：每篇心得顯示寫作日期；讀到以前寫過的故事時，可以展開看以前的心得
+const wroteOn = o => { const t = Date.parse(o.createdAt || o.updatedAt || ""); return t ? key(new Date(t)) : (okDate(o.date) ? o.date : ""); };
+const mdText = d => okDate(d) ? `${+d.slice(5,7)} 月 ${+d.slice(8,10)} 日` : "";
+const storyName = (ch, v) => v && TEXT[ch] ? `第 ${ch} 章第 ${vLabel(ch,v)} 節的故事` : `第 ${ch} 章`;
+function renderNoteMeta(){
+  const m = noteMeta; if (!m) return;
+  const w = loadedText.trim() && m.created ? mdText(key(new Date(Date.parse(m.created)))) : "";
+  $("noteMeta").textContent = storyName(m.chapter, m.verse) + (w ? `・${w}寫` : "");
+}
+let pendingNote = null;
+function focusNote(mine){
+  const pn = pendingNote; if (!pn) return;
+  pendingNote = null;
+  if (Date.now() - pn.at > 5000 || page !== 3) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    let el = null;
+    if (pn.id === mine) el = $("note");
+    else { const li = $("pastList").querySelector(`li[data-id="${pn.id}"]`); if (li){ $("pastBox").open = true; el = li; flash(li); } }
+    if (el && el.scrollIntoView) el.scrollIntoView({block:"center"});
+  }));
+}
+async function renderPast(){
+  const m = noteMeta, box = $("pastBox"); if (!m || !store) { box.hidden = true; return; }
+  const k = noteKey;
+  let all = []; try { all = ((await store.all()) || []).filter(o => isNewNote(o) && !o.movedTo && o.text && o.text.trim()); } catch(e){}
+  if (k !== noteKey) return;
+  const mine = noteId(m.date, m.chapter, m.verse);
+  const others = all.filter(o => +o.chapter === m.chapter && noteId(o.date, o.chapter, o.verse) !== mine)
+    .sort((a,b) => wroteOn(a) < wroteOn(b) ? 1 : -1);
+  const same = m.verse ? others.filter(o => o.verse === m.verse) : [];
+  const rest = others.filter(o => !same.includes(o));
+  if (!others.length){ box.hidden = true; box.open = false; focusNote(mine); return; }
+  const li = (o, showV) => `<li data-id="${esc(noteId(o.date, o.chapter, o.verse))}"><div class="h">${esc(mdText(wroteOn(o)))}寫${showV ? ` · ${esc(storyName(o.chapter, o.verse))}` : ""}</div><div class="t">${esc(o.text)}</div></li>`;
+  $("pastSum").textContent = `過往紀錄 ${others.length} 篇`;
+  $("pastList").innerHTML = (same.length ? `<h4>同一則故事</h4><ul class="journal">${same.map(o => li(o,false)).join("")}</ul>` : "")
+    + (rest.length ? `<h4>同一章的其他故事</h4><ul class="journal">${rest.map(o => li(o,true)).join("")}</ul>` : "");
+  box.hidden = false;
+  focusNote(mine);
+}
+// 「節不明」的舊心得在這一則存過之後，就屬於這一則：原本那份文字留著，只記下搬去哪裡，清單上不再重複出現
+async function releaseZero(m, toId){
+  if (!m || !m.zero) return;
+  const z = m.zero; m.zero = null;
+  try { await store.set(noteId(z.date, z.chapter, 0), {...z, movedTo:toId, updatedAt:new Date().toISOString()}); } catch(e){}
+}
 async function flushNote(){
   if (!store || !noteKey || note.disabled || saving || note.value === loadedText) return;
-  const k = noteKey, text = note.value, o = { date:k, chapter:noteMeta.chapter, text, updatedAt:new Date().toISOString() };
+  const k = noteKey, m = noteMeta, text = note.value, o = noteBody(m, text);
   loadedText = text;
   let ok = true;
   try { await store.set(k, o); } catch(e){ try { if (store === local) throw e; await local.set(k, o); } catch(_){ ok = false; } }
-  if (ok){ toast("心情故事已自動儲存"); loadJournal(); }
+  if (ok){ await releaseZero(m, k); toast("心情故事已自動儲存"); loadJournal(); if (k === noteKey) renderNoteMeta(); }
   else toast("心情故事存不進去");
   if (k === noteKey && note.value === text){ statusEl.textContent = ok ? "已自動儲存" : "存不進去，請先把文字複製起來"; saveBtn.disabled = ok; if (!ok) loadedText = ""; }
 }
 async function loadNote(){
   if (store && noteKey && note.value !== loadedText) await flushNote();
-  const k = key(cur);
-  noteKey = k; noteMeta = { chapter: chNow() };
+  const k = nidNow();
+  noteKey = k; noteMeta = { date:key(cur), chapter:chNow(), verse:svNow(), extra:null, zero:null, created:"" };
+  const m = noteMeta;
   note.value = ""; loadedText = "";
+  $("pastBox").open = false; renderNoteMeta(); renderPast();
   saveBtn.disabled = true;
   if (!store){ note.disabled = true; statusEl.textContent = "載入中…"; return; }
   note.disabled = false;
   statusEl.textContent = "";
   try {
     const timer = setTimeout(()=>{ statusEl.textContent = "心情故事暫時讀不到，稍後再試。"; }, 10000);
-    const o = await store.get(k);
+    let o = await store.get(k);
+    if (!(o && o.text) && m.verse){
+      // 這一則還沒寫過：那天這一章有「節不明」的舊心得，就先放進來
+      const z = await store.get(noteId(m.date, m.chapter, 0));
+      if (isNewNote(z) && z.text && !z.movedTo){ o = z; m.zero = z; }
+    }
     clearTimeout(timer);
-    if (k !== key(cur)) return;           // 已切換日期
-    if (o && o.text){ note.value = o.text; loadedText = o.text; statusEl.textContent = "已儲存"; }
+    if (k !== nidNow()) return;           // 已切換到別則
+    if (o && o.text){
+      if (!m.zero && okDate(o.from)) m.extra = { from:o.from, fromAt:o.fromAt };
+      m.created = o.createdAt || o.updatedAt || "";
+      note.value = o.text; loadedText = o.text; statusEl.textContent = "已儲存";
+    }
+    renderNoteMeta();
   } catch(e){ statusEl.textContent = "心情故事暫時讀不到，稍後再試。"; }
 }
 
@@ -6919,14 +7193,16 @@ note.addEventListener("input", () => {
 
 saveBtn.onclick = async () => {
   if (!store || saving) return;
-  const k = key(cur), text = note.value;
+  const k = nidNow(), mine = k === noteKey, m = mine ? noteMeta : { date:key(cur), chapter:chNow(), verse:svNow() }, text = note.value;
+  const o = noteBody(m, text);
   saving = true; saveBtn.disabled = true; statusEl.textContent = "儲存中…";
   try {
-    await store.set(k, { date:k, chapter:chNow(), text, updatedAt: new Date().toISOString() });
-    if (k === key(cur)){ loadedText = text; statusEl.textContent = `已儲存到${store.where}`; }
+    await store.set(k, o);
+    if (mine) await releaseZero(m, k);
+    if (k === nidNow()){ loadedText = text; statusEl.textContent = `已儲存到${store.where}`; renderNoteMeta(); }
     loadJournal();
   } catch(e){
-    if (store !== local){ store = local; try { await local.set(k, { date:k, chapter:chNow(), text, updatedAt:new Date().toISOString() }); loadedText = text; statusEl.textContent = "帳號存不進去，先存在這台裝置"; } catch(_){ statusEl.textContent = "存不進去，請先把文字複製起來"; } }
+    if (store !== local){ store = local; try { await local.set(k, o); loadedText = text; statusEl.textContent = "帳號存不進去，先存在這台裝置"; } catch(_){ statusEl.textContent = "存不進去，請先把文字複製起來"; } }
     else statusEl.textContent = "存不進去，請先把文字複製起來";
   }
   saving = false;
@@ -6938,7 +7214,7 @@ saveBtn.onclick = async () => {
 const BKP=/^(vn:|hl:|note:|rd:|seq:|set:|flag:|mig:)/;
 // ★ 修正：還原改成「合併」而且先檢查內容——
 //   同一節的感動：備份裡的和手機上現有的都留（原本會整節蓋掉，備份之後才寫的會不見）
-//   同一天的心情故事：留比較新的那一份；顏色標記、進度、設定：用備份檔的
+//   同一則心情故事：留比較新的那一份；顏色標記、進度、設定：用備份檔的
 //   格式不對的資料略過不寫（原本會照樣寫進去，把好的筆記蓋成壞的）
 function bkCheck(k,v){
   if (typeof v!=="string" || !BKP.test(k)) return null;
@@ -6952,7 +7228,7 @@ function bkCheck(k,v){
       cur.sort((a,b) => a.date === b.date ? a.ts - b.ts : (a.date < b.date ? -1 : 1));
       return JSON.stringify(cur);
     }
-    if (/^note:\d{4}-\d{2}-\d{2}$/.test(k)){
+    if (/^note:\d{4}-\d{2}-\d{2}(:\d{1,2}:\d{1,3})?$/.test(k)){   // 舊的（只有日期）和新的（日期:章:節）都收
       const o = JSON.parse(v); if (!o || typeof o !== "object" || typeof o.text !== "string") return null;
       let m = null; try { m = JSON.parse(mine); } catch(_){}
       if (m && typeof m === "object" && typeof m.text === "string" && m.text.trim() && String(m.updatedAt||"") > String(o.updatedAt||"")) return mine;
@@ -7015,30 +7291,41 @@ document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
   loadJournal();
 });
 async function loadJournal(){
-  const lists = [...document.querySelectorAll(".journal")];
+  const lists = [...document.querySelectorAll(".journal")].filter(ul => !ul.closest("#pastList"));   // ★ 修正：「過往紀錄」裡的清單不要被整份信仰點滴蓋掉
   document.querySelectorAll(".chipCh").forEach(b => b.textContent = `只看第 ${chNow()} 章`);
   let days = [];
-  try { if (store) days = (await store.all()).filter(o => o && o.text && o.text.trim()); } catch(e){}
+  // 心情故事只列新的存法（舊的 note:日期 是備份，已經複製過來了，不重複列）
+  try { if (store) days = (await store.all()).filter(o => isNewNote(o) && !o.movedTo && o.text && o.text.trim()); } catch(e){}
+  noteChs = new Set(days.map(o => +o.chapter).filter(c => Number.isInteger(c) && c >= 1 && c <= 31)); markDots();
   // ★ 修正：日期、章節先整理成安全的格式再放進畫面
   const chOk = c => Number.isInteger(c) && c >= 1 && c <= 31;
   let items = [
-    ...days.map(o => ({ kind:"day", date: okDate(o.date) ? o.date : "", ch: chOk(+o.chapter) ? +o.chapter : 0, text:String(o.text), ts: Date.parse(o.updatedAt||o.date) || 0 })),
+    ...days.map(o => { const ch = chOk(+o.chapter) ? +o.chapter : 0; return { kind:"day", nid: noteId(o.date, o.chapter, o.verse), date: wroteOn(o), rdate: okDate(o.date) ? o.date : "", ch, v: ch && realVerses(ch).includes(o.verse) ? o.verse : 0, text:String(o.text), ts: Date.parse(o.createdAt||o.updatedAt||o.date) || 0 }; }),
     ...vnAll().map(n => ({ kind:"verse", date:n.date, ch:n.ch, v:n.v, text:n.text, ts:n.ts }))
   ];
   if (jFilter === "ch") items = items.filter(o => o.ch === chNow());
   items.sort((a,b) => a.date === b.date ? b.ts - a.ts : (a.date < b.date ? 1 : -1));
   if (!items.length){ const emptyHtml = `<li><div class="h">${jFilter === "ch" ? "這一章還沒有寫過。" : "還沒有寫過。讀經時點一下經文，或在上面寫下今天的心情故事，都會出現在這裡。"}</div></li>`; lists.forEach(ul => ul.innerHTML = emptyHtml); return; }
   const html = items.map((o,i) => {
-    const where = o.kind === "verse" ? `箴言 ${+o.ch}:${esc(chOk(o.ch) ? vLabel(o.ch,o.v) : o.v)}` : `${o.ch ? `箴言 ${o.ch} 章 ` : ""}<span class="tag2">心情故事</span>`;
-    const can = mode === "seq" ? chOk(o.ch) : (okDate(o.date) || (o.kind === "verse" && chOk(o.ch)));
-    return `<li><div class="h">${fmtDate(o.date)} · ${where}${can ? ` · <button data-i="${i}">${mode === "seq" ? "打開這章" : "打開這天"}</button>` : ""}</div><div class="t">${esc(o.text)}</div></li>`;
+    const where = o.kind === "verse" ? `箴言 ${+o.ch}:${esc(chOk(o.ch) ? vLabel(o.ch,o.v) : o.v)}` : `${o.ch ? (o.v ? `箴言 ${o.ch}:${vLabel(o.ch,o.v)} 的故事 ` : `箴言 ${o.ch} 章 `) : ""}<span class="tag2">心情故事</span>`;
+    const can = mode === "seq" ? chOk(o.ch) : (okDate(o.rdate || o.date) || chOk(o.ch));
+    return `<li><div class="h">${fmtDate(o.date)} 寫 · ${where}${can ? ` · <button data-i="${i}">${mode === "seq" ? "打開這章" : "打開這天"}</button>` : ""}</div><div class="t">${esc(o.text)}</div></li>`;
   }).join("");
   lists.forEach(ul => {
     ul.innerHTML = html;
     ul.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
       const o = items[+b.dataset.i];
-      if (mode === "seq") return seqGo(o.ch);
-      go(o.kind === "verse" ? dayForVerse(o.date, o.ch, o.v) : new Date(...o.date.split("-").map((x,j) => j === 1 ? x-1 : +x)));
+      // ★ 打開到寫的地方：心情故事 → 心情故事頁（找到那一篇）；每節的感動 → 經文頁的那一節
+      const toNote = o.kind === "day";
+      if (toNote) pendingNote = { id:o.nid, at:Date.now() };
+      if (mode === "seq"){ if (o.ch !== seq.ch) seqOpen(o.ch); render(); }
+      else {
+        // ★ 修正：心情故事也打開有那一章的日子（依進度寫的心得，章和日期不一定對得上）
+        const d0 = o.rdate || o.date;   // 心情故事：打開讀的那一天（不是寫的那一天）
+        go(chOk(o.ch) ? dayForVerse(d0, o.ch, o.v) : dOf(d0), true);
+      }
+      if (toNote) showPage(3, 1);
+      else { showPage(1, 0); if (chOk(o.ch)) jumpToVerse(`li[data-ch="${o.ch}"][data-v="${o.v}"]`); }
     });
   });
 }
@@ -7059,9 +7346,10 @@ async function loadJournal(){
   } catch(e){}
 })();
 applyFs();
+setNavInline(false);   // 下方列現在排在畫面最下面（不再固定定位），在 Claude 預覽裡也看得到
 render();
 showPage(0, 0);
-connect().then(s => { store = s; loadNote(); loadJournal(); });
+connect().then(async s => { store = s; await migrateNotes(); loadNote(); loadJournal(); });
 
 // ── 在 LINE 內建瀏覽器打開時：提醒改用手機的瀏覽器（LINE 官方參數 openExternalBrowser=1）──
 (function(){
